@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CineSorte Sync</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="../../icons/icon-128.png" alt="" /><span class="eyebrow"
+          >CINESORTE</span
+        >
+      </div>
+      <h1>Continue assistindo</h1>
+      <p>Seu progresso recente no navegador.</p>
+    </header>
+    <main>
+      <section id="connect" class="connect" hidden>
+        <strong>Conectar ao CineSorte</strong>
+        <p>
+          Entre pela página oficial para sincronizar seu progresso com
+          segurança.
+        </p>
+        <button id="signIn" class="sign-in">Entrar com CineSorte</button>
+        <span id="pairMessage"></span>
+      </section>
+      <div id="connected" class="connected" hidden>
+        <span>● <b id="accountName">Sincronização conectada</b></span
+        ><button id="disconnect">Desconectar</button>
+      </div>
+      <div class="sync-state-row">
+        <div id="syncState" class="sync-state">Aguardando reprodução</div>
+        <button id="refreshDetection" title="Atualizar detecção">↻</button>
+      </div>
+      <nav class="tabs">
+        <button class="active" data-tab="continue">Continuar</button
+        ><button data-tab="settings">Configurações</button>
+      </nav>
+      <div id="empty" class="empty">
+        Abra um título em um streaming compatível para iniciar a sincronização.
+      </div>
+      <div id="status" class="status" hidden></div>
+      <div id="continuePanel" class="tab-panel">
+        <div id="list" class="list"></div>
+      </div>
+      <div id="settingsPanel" class="tab-panel settings-panel" hidden>
+        <label class="switch-row"
+          ><span>Notificações</span><input id="notifications" type="checkbox"
+        /></label>
+        <h3>Serviços ativos</h3>
+        <div id="providerSettings" class="provider-settings"></div>
+        <button id="clearLocal" class="danger-button">
+          Apagar histórico local
+        </button>
+        <div id="diagnostic" class="diagnostic"></div>
+      </div>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

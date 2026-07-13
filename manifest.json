@@ -1,0 +1,127 @@
+{
+  "manifest_version": 3,
+  "name": "CineSorte Sync",
+  "version": "2.14.2",
+  "description": "Sincroniza o progresso dos streamings com o CineSorte.",
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "permissions": ["storage", "contextMenus", "tabs", "scripting"],
+  "host_permissions": [
+    "https://www.netflix.com/*",
+    "https://www.primevideo.com/*",
+    "https://*.primevideo.com/*",
+    "https://www.amazon.com.br/*",
+    "https://*.amazon.com.br/*",
+    "https://www.amazon.com/*",
+    "https://*.amazon.com/*",
+    "https://www.disneyplus.com/*",
+    "https://play.max.com/*",
+    "https://globoplay.globo.com/*",
+    "https://www.paramountplus.com/*",
+    "https://tv.apple.com/*",
+    "https://www.crunchyroll.com/*",
+    "https://youcineweb.com/*",
+    "https://*.youcineweb.com/*",
+    "https://cinesorte-backend.onrender.com/api/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "web_accessible_resources": [{
+    "resources": ["icons/icon-48.png"],
+    "matches": [
+      "https://www.netflix.com/*",
+      "https://*.primevideo.com/*",
+      "https://*.amazon.com.br/*",
+      "https://*.amazon.com/*",
+      "https://www.disneyplus.com/*",
+      "https://play.max.com/*",
+      "https://globoplay.globo.com/*",
+      "https://www.paramountplus.com/*",
+      "https://tv.apple.com/*",
+      "https://www.crunchyroll.com/*",
+      "https://youcineweb.com/*",
+      "https://*.youcineweb.com/*"
+    ]
+  }],
+  "externally_connectable": {
+    "matches": ["https://cinesorte.vercel.app/*"]
+  },
+  "action": {
+    "default_title": "CineSorte Sync",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.netflix.com/watch/*"],
+      "js": ["src/content/toast.js", "src/content/netflix.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.primevideo.com/*",
+        "https://*.primevideo.com/*",
+        "https://www.amazon.com.br/*",
+        "https://*.amazon.com.br/*",
+        "https://www.amazon.com/*",
+        "https://*.amazon.com/*"
+      ],
+      "js": ["src/content/toast.js", "src/content/prime-video.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://www.primevideo.com/*",
+        "https://*.primevideo.com/*",
+        "https://www.amazon.com.br/*",
+        "https://*.amazon.com.br/*",
+        "https://www.amazon.com/*",
+        "https://*.amazon.com/*"
+      ],
+      "js": ["src/content/prime-video-main.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.disneyplus.com/*",
+        "https://play.max.com/*",
+        "https://globoplay.globo.com/*",
+        "https://www.paramountplus.com/*",
+        "https://tv.apple.com/*",
+        "https://www.crunchyroll.com/*",
+        "https://youcineweb.com/*",
+        "https://*.youcineweb.com/*"
+      ],
+      "js": ["src/content/toast.js", "src/content/universal-bridge.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      "matches": [
+        "https://www.disneyplus.com/*",
+        "https://play.max.com/*",
+        "https://globoplay.globo.com/*",
+        "https://www.paramountplus.com/*",
+        "https://tv.apple.com/*",
+        "https://www.crunchyroll.com/*",
+        "https://youcineweb.com/*",
+        "https://*.youcineweb.com/*"
+      ],
+      "js": ["src/content/universal-main.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true,
+      "world": "MAIN"
+    }
+  ]
+}
