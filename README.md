@@ -5,7 +5,7 @@
 
   **Keep your streaming progress connected to CineSorte.**
 
-  CineSorte Sync is a Manifest V3 browser extension that detects playback progress on supported streaming platforms and securely synchronizes it with the user's CineSorte account.
+  CineSorte Sync is a Microsoft Edge Manifest V3 extension that detects playback progress on supported streaming platforms and securely synchronizes it with the user's CineSorte account.
 
   [CineSorte](https://cinesorte.vercel.app/) · [Frontend repository](https://github.com/Brianlucca/cinesorte) · [Backend repository](https://github.com/Brianlucca/cinesorte-backend) · [Portfolio](https://brianlucca.vercel.app/)
 </div>
@@ -89,7 +89,7 @@ Continue watching is updated in the CineSorte account
 
 ## Architecture
 
-The extension uses Chrome Extension Manifest V3 and does not require a build step or third-party runtime dependencies.
+The extension is built for Microsoft Edge using the Chromium-compatible Manifest V3 extension platform and does not require a build step or third-party runtime dependencies.
 
 ```text
 src/
@@ -111,10 +111,10 @@ The page-world collectors access player metadata where required. They communicat
 
 ## Technology
 
-- Chrome Extension Manifest V3
+- Microsoft Edge Extensions Manifest V3
 - JavaScript
 - HTML and CSS
-- Chrome Storage, Tabs, Scripting, Context Menus, and Runtime APIs
+- Microsoft Edge Storage, Tabs, Scripting, Context Menus, and Runtime APIs
 - Content scripts in isolated and main execution worlds
 - REST synchronization with the CineSorte Backend
 
