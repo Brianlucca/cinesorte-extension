@@ -109,15 +109,6 @@ src/
 
 The page-world collectors access player metadata where required. They communicate through narrowly scoped window messages with isolated extension bridges, which then forward normalized progress to the background service worker. The service worker owns persistent local state, API communication, provider preferences, badges, context menus, and account pairing.
 
-## Local development
-
-1. Open the browser's extension management page.
-2. Enable **Developer mode**.
-3. Select **Load unpacked**.
-4. Choose this repository's root directory, where `manifest.json` is located.
-
-After changing extension files, reload CineSorte Sync from the extension management page and refresh any streaming tab used for testing.
-
 ## Technology
 
 - Chrome Extension Manifest V3
