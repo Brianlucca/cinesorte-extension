@@ -28,12 +28,20 @@ The extension does not provide access to streaming content. It only observes pla
 - Crunchyroll
 - YouCine Web
 
-Provider integrations use dedicated collectors where platform behavior requires it and a shared universal collector for compatible HTML5 players.
+Provider integrations use dedicated collectors where platform behavior requires it and a resilient shared collector for compatible HTML5 players. The collector follows single-page navigation, player frames, Shadow DOM created after page load, Media Session metadata, structured metadata, and provider-specific player labels.
 
 ## Main features
 
 - Automatic detection of supported streaming pages and active video players.
 - Progress capture when playback starts, pauses, finishes, becomes hidden, or the page closes.
+- Periodic checkpoints during playback, so progress survives browser or device crashes.
+- Episode-change detection without requiring the page to reload.
+- Smart continue-watching cards with artwork, episode details, remaining time, and direct streaming actions.
+- Manual title and episode corrections that are remembered for later captures.
+- A next-episode action that uses the streaming service's native control when available.
+- Quick ratings saved directly to CineSorte after completed supported titles.
+- Direct saving to any CineSorte list from the continue-watching cards.
+- Contextual reminders when a title from My List is available on the active streaming service.
 - Local-first history that remains available during temporary API outages.
 - Secure synchronization with the CineSorte Backend.
 - A popup with recent titles, playback percentage, provider, and direct continuation links.
@@ -46,7 +54,7 @@ Provider integrations use dedicated collectors where platform behavior requires 
 
 ## Secure account pairing
 
-The extension does not receive or store the user's CineSorte password. Connection starts on the official CineSorte website, which issues a short-lived pairing code to the installed extension. The backend exchanges that code for a dedicated device token with access limited to watch-progress operations.
+The extension does not receive or store the user's CineSorte password. Connection starts on the official CineSorte website, which issues a short-lived pairing code to the installed extension. The backend exchanges that code for a dedicated, revocable device token scoped only to the extension features: playback progress, the user's own lists, quick ratings, and library reminders.
 
 The token can be validated, disconnected from the extension, or revoked from the CineSorte account security area. Invalid and expired sessions are removed automatically from local extension settings.
 
@@ -95,7 +103,6 @@ The extension is built for Microsoft Edge using the Chromium-compatible Manifest
 src/
 ├── background.js              Service worker, storage, pairing, and API sync
 ├── content/
-│   ├── netflix.js             Netflix playback collector
 │   ├── prime-video.js         Prime Video isolated-world bridge
 │   ├── prime-video-main.js    Prime Video page-world collector
 │   ├── universal-bridge.js    Shared isolated-world bridge
@@ -107,7 +114,7 @@ src/
     └── popup.js               History, settings, diagnostics, and actions
 ```
 
-The page-world collectors access player metadata where required. They communicate through narrowly scoped window messages with isolated extension bridges, which then forward normalized progress to the background service worker. The service worker owns persistent local state, API communication, provider preferences, badges, context menus, and account pairing.
+The page-world collectors access player metadata where required. They communicate through narrowly scoped window messages with isolated extension bridges, which then forward normalized progress to the background service worker. The service worker validates the provider against the real top-level tab URL before storing or synchronizing data. It owns persistent local state, API communication, provider preferences, badges, context menus, and account pairing.
 
 ## Technology
 
@@ -120,7 +127,7 @@ The page-world collectors access player metadata where required. They communicat
 
 ## Project status
 
-CineSorte Sync is under active development. Version **2.14.2** currently supports the listed providers and the production CineSorte pairing flow. Streaming platforms can change their player markup and behavior without notice, so provider collectors are maintained as the services evolve.
+CineSorte Sync is under active development. Version **2.20.0** currently supports the listed providers and the production CineSorte pairing flow. Streaming platforms can change their player markup and behavior without notice, so provider collectors are maintained as the services evolve.
 
 <div align="center">
   Built by <a href="https://brianlucca.vercel.app/">Brian Lucca</a>
