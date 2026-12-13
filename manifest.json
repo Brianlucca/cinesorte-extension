@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CineSorte Sync",
-  "version": "2.14.2",
+  "version": "2.20.0",
   "description": "Sincroniza o progresso dos streamings com o CineSorte.",
   "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
   "permissions": ["storage", "contextMenus", "tabs", "scripting"],
@@ -57,11 +57,6 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://www.netflix.com/watch/*"],
-      "js": ["src/content/toast.js", "src/content/netflix.js"],
-      "run_at": "document_idle"
-    },
-    {
       "matches": [
         "https://www.primevideo.com/*",
         "https://*.primevideo.com/*",
@@ -90,6 +85,7 @@
     },
     {
       "matches": [
+        "https://www.netflix.com/*",
         "https://www.disneyplus.com/*",
         "https://play.max.com/*",
         "https://globoplay.globo.com/*",
@@ -107,6 +103,7 @@
     },
     {
       "matches": [
+        "https://www.netflix.com/*",
         "https://www.disneyplus.com/*",
         "https://play.max.com/*",
         "https://globoplay.globo.com/*",
