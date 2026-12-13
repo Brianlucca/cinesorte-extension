@@ -7,56 +7,168 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <header>
-      <div class="brand">
-        <img src="../../icons/icon-128.png" alt="" /><span class="eyebrow"
-          >CINESORTE</span
-        >
+    <header class="app-header">
+      <div class="brand" aria-label="CineSorte">
+        <span class="brand-icon"><img src="../../icons/icon-128.png" alt="" /></span>
+        <span class="brand-name">Cine<span>Sorte</span></span>
       </div>
-      <h1>Continue assistindo</h1>
-      <p>Seu progresso recente no navegador.</p>
+      <div id="connected" class="account" hidden>
+        <span class="account-avatar" aria-hidden="true">C</span>
+        <span class="account-copy"><b id="accountName">Conta conectada</b><small>Sincronização ativa</small></span>
+        <button id="disconnect" title="Desconectar" aria-label="Desconectar">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+        </button>
+      </div>
     </header>
+
     <main>
-      <section id="connect" class="connect" hidden>
-        <strong>Conectar ao CineSorte</strong>
-        <p>
-          Entre pela página oficial para sincronizar seu progresso com
-          segurança.
-        </p>
-        <button id="signIn" class="sign-in">Entrar com CineSorte</button>
+      <div class="page-heading">
+        <p>Sincronizado pela extensão</p>
+        <h1>Continue de onde parou</h1>
+        <span>Acompanhe o progresso salvo no seu navegador.</span>
+      </div>
+
+      <section id="connect" class="panel connect-panel" hidden>
+        <div class="panel-heading">
+          <span class="panel-icon violet" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2v6M8.5 5.5h7M5 9h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2ZM8 14h.01M16 14h.01" /></svg>
+          </span>
+          <div>
+            <p>Integração segura</p>
+            <h2>Conectar extensão</h2>
+            <span>Autorize este navegador a sincronizar seu progresso com o CineSorte.</span>
+          </div>
+        </div>
+        <button id="signIn" class="primary-button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v6M8.5 5.5h7M5 9h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z" /></svg>
+          <span>Conectar ao CineSorte</span>
+        </button>
         <span id="pairMessage"></span>
       </section>
-      <div id="connected" class="connected" hidden>
-        <span>● <b id="accountName">Sincronização conectada</b></span
-        ><button id="disconnect">Desconectar</button>
-      </div>
-      <div class="sync-state-row">
-        <div id="syncState" class="sync-state">Aguardando reprodução</div>
-        <button id="refreshDetection" title="Atualizar detecção">↻</button>
-      </div>
-      <nav class="tabs">
-        <button class="active" data-tab="continue">Continuar</button
-        ><button data-tab="settings">Configurações</button>
+
+      <section class="capture-status">
+        <span class="status-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 14a8 8 0 1 1 2.34 5.66L4 22v-8Z" /><path d="M8 12h.01M12 12h.01M16 12h.01" /></svg>
+        </span>
+        <div class="status-copy">
+          <span>Status da extensão</span>
+          <strong id="syncState">Aguardando reprodução</strong>
+        </div>
+        <button id="refreshDetection" title="Atualizar detecção" aria-label="Atualizar detecção">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5" /></svg>
+        </button>
+      </section>
+
+      <nav class="tabs" aria-label="Seções da extensão">
+        <button class="active" data-tab="continue">
+          <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 3 14 9-14 9V3Z" /></svg></span>
+          <span><b>Continuar</b><small>Seu progresso recente</small></span>
+        </button>
+        <button data-tab="settings">
+          <span class="tab-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1H9.4a1.7 1.7 0 0 0-.4-1 1.7 1.7 0 0 0-1-.6 1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1-.4V9.4a1.7 1.7 0 0 0 1-.4 1.7 1.7 0 0 0 .6-1 1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1h4.2a1.7 1.7 0 0 0 .4 1 1.7 1.7 0 0 0 1 .6 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.14.37.35.71.6 1 .28.25.63.39 1 .4v4.2c-.37.01-.72.15-1 .4-.25.29-.46.63-.6 1Z" /></svg></span>
+          <span><b>Configurações</b><small>Serviços e preferências</small></span>
+        </button>
       </nav>
-      <div id="empty" class="empty">
-        Abra um título em um streaming compatível para iniciar a sincronização.
-      </div>
-      <div id="status" class="status" hidden></div>
+
+      <div id="status" class="notice" hidden></div>
+
       <div id="continuePanel" class="tab-panel">
+        <div id="empty" class="empty-state">
+          <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 3 14 9-14 9V3Z" /></svg></span>
+          <strong>Nenhum progresso salvo</strong>
+          <p>Abra um filme ou episódio em um serviço compatível e dê o play.</p>
+        </div>
         <div id="list" class="list"></div>
       </div>
+
       <div id="settingsPanel" class="tab-panel settings-panel" hidden>
-        <label class="switch-row"
-          ><span>Notificações</span><input id="notifications" type="checkbox"
-        /></label>
-        <h3>Serviços ativos</h3>
-        <div id="providerSettings" class="provider-settings"></div>
-        <button id="clearLocal" class="danger-button">
-          Apagar histórico local
-        </button>
-        <div id="diagnostic" class="diagnostic"></div>
+        <section class="panel settings-card">
+          <div class="panel-heading">
+            <span class="panel-icon violet" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+            </span>
+            <div><p>Preferências</p><h2>Experiência</h2><span>Escolha como a extensão avisa sobre novas capturas.</span></div>
+          </div>
+          <label class="setting-row">
+            <span><b>Notificações</b><small>Exibir avisos ao salvar o progresso</small></span>
+            <input id="notifications" type="checkbox" />
+          </label>
+          <label class="setting-row">
+            <span><b>Lembretes da Minha Lista</b><small>Avisar quando um título salvo estiver no streaming aberto</small></span>
+            <input id="libraryReminders" type="checkbox" />
+          </label>
+        </section>
+
+        <section class="panel settings-card">
+          <div class="panel-heading">
+            <span class="panel-icon violet" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 2v6M8.5 5.5h7M5 9h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z" /></svg>
+            </span>
+            <div><p>Integrações</p><h2>Serviços ativos</h2><span>Defina em quais plataformas o CineSorte pode capturar.</span></div>
+          </div>
+          <div id="providerSettings" class="provider-settings"></div>
+        </section>
+
+        <section class="panel settings-card danger-card">
+          <div class="panel-heading">
+            <span class="panel-icon red" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6M10 11v6M14 11v6" /></svg>
+            </span>
+            <div><p>Armazenamento</p><h2>Dados locais</h2><span>Gerencie o histórico mantido apenas neste navegador.</span></div>
+          </div>
+          <button id="clearLocal" class="danger-button">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6" /></svg>
+            Apagar histórico local
+          </button>
+          <div id="diagnostic" class="diagnostic"></div>
+        </section>
       </div>
     </main>
+
+    <dialog id="correctionDialog" class="correction-dialog">
+      <form id="correctionForm" method="dialog">
+        <div class="dialog-heading">
+          <span>Identificação manual</span>
+          <h2>Corrigir conteúdo</h2>
+          <p>O CineSorte vai lembrar desta correção nas próximas reproduções.</p>
+        </div>
+        <label>
+          <span>Título principal</span>
+          <input id="correctionMediaTitle" name="mediaTitle" maxlength="240" required />
+        </label>
+        <label>
+          <span>Nome da série <small>(opcional para filmes)</small></span>
+          <input id="correctionSeriesTitle" name="seriesTitle" maxlength="240" />
+        </label>
+        <label>
+          <span>Título do episódio</span>
+          <input id="correctionEpisodeTitle" name="episodeTitle" maxlength="240" />
+        </label>
+        <div class="episode-fields">
+          <label><span>Temporada</span><input id="correctionSeason" name="seasonNumber" type="number" min="1" max="99" /></label>
+          <label><span>Episódio</span><input id="correctionEpisode" name="episodeNumber" type="number" min="1" max="999" /></label>
+        </div>
+        <div id="correctionError" class="dialog-error" hidden></div>
+        <div class="dialog-actions">
+          <button id="cancelCorrection" type="button" class="secondary-button">Cancelar</button>
+          <button id="saveCorrection" type="submit" class="primary-button">Salvar correção</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="listDialog" class="correction-dialog list-dialog">
+      <div class="list-dialog-content">
+        <div class="dialog-heading">
+          <span>Biblioteca CineSorte</span>
+          <h2>Adicionar à Minha Lista</h2>
+          <p id="listDialogTitle">Escolha onde deseja salvar este título.</p>
+        </div>
+        <div id="listChoices" class="list-choices"></div>
+        <div id="listDialogError" class="dialog-error" hidden></div>
+        <div class="dialog-actions single-action">
+          <button id="cancelList" type="button" class="secondary-button">Cancelar</button>
+        </div>
+      </div>
+    </dialog>
     <script src="popup.js"></script>
   </body>
 </html>
