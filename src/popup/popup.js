@@ -14,11 +14,14 @@ const PROVIDERS = {
 const STATUSES = {
   "page-detected": "Streaming detectado. Procurando o player…",
   "main-collector-ready": "Coletor conectado. Aguardando o vídeo…",
+  "player-found": "Player encontrado. Identificando o conteúdo…",
   "player-not-found":
     "Página detectada, mas o player ainda não foi encontrado.",
   "waiting-metadata": "Player encontrado. Aguardando os dados do vídeo…",
   capturing: "Conectado e capturando o progresso.",
 };
+let correctionTarget = null;
+let listTarget = null;
 
 function formatTime(seconds) {
   const minutes = Math.floor((seconds || 0) / 60);
@@ -36,6 +39,77 @@ function reviewUrl(item) {
   return `${FRONTEND_URL}${path}?avaliar=1#avaliacoes`;
 }
 
+function mediaUrl(item) {
+  if (!item.tmdbId) return null;
+  return `${FRONTEND_URL}/app/${item.mediaType === "tv" ? "tv" : "movie"}/${item.tmdbId}`;
+}
+
+function openCorrectionDialog(item) {
+  correctionTarget = item;
+  const mainTitle = item.mediaTitle || item.seriesTitle || item.title || "";
+  document.querySelector("#correctionMediaTitle").value = mainTitle;
+  document.querySelector("#correctionSeriesTitle").value = item.seriesTitle || "";
+  document.querySelector("#correctionEpisodeTitle").value = item.episodeTitle || "";
+  document.querySelector("#correctionSeason").value = item.seasonNumber || "";
+  document.querySelector("#correctionEpisode").value = item.episodeNumber || "";
+  document.querySelector("#correctionError").hidden = true;
+  document.querySelector("#correctionDialog").showModal();
+}
+
+async function openListDialog(item) {
+  listTarget = item;
+  const dialog = document.querySelector("#listDialog");
+  const choices = document.querySelector("#listChoices");
+  const errorElement = document.querySelector("#listDialogError");
+  document.querySelector("#listDialogTitle").textContent =
+    `${item.mediaTitle || item.seriesTitle || item.title} será salvo na lista escolhida.`;
+  choices.textContent = "Carregando suas listas…";
+  errorElement.hidden = true;
+  dialog.showModal();
+  const result = await chrome.runtime
+    .sendMessage({ type: "CINESORTE_GET_LISTS" })
+    .catch((error) => ({ ok: false, message: error.message }));
+  choices.replaceChildren();
+  if (!result?.ok) {
+    errorElement.textContent = result?.message || "Não foi possível carregar suas listas.";
+    errorElement.hidden = false;
+    return;
+  }
+  if (!result.lists.length) {
+    choices.textContent = "Você ainda não criou nenhuma lista no CineSorte.";
+    return;
+  }
+  for (const list of result.lists) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.innerHTML = `<span></span><small></small>`;
+    button.querySelector("span").textContent = list.name || "Minha Lista";
+    button.querySelector("small").textContent =
+      `${Array.isArray(list.items) ? list.items.length : 0} títulos`;
+    button.addEventListener("click", async () => {
+      for (const choice of choices.querySelectorAll("button")) choice.disabled = true;
+      button.querySelector("small").textContent = "Salvando…";
+      const saved = await chrome.runtime
+        .sendMessage({
+          type: "CINESORTE_ADD_TO_LIST",
+          payload: { listId: list.id, progress: listTarget },
+        })
+        .catch((error) => ({ ok: false, message: error.message }));
+      if (!saved?.ok) {
+        errorElement.textContent = saved?.message || "Não foi possível adicionar o título.";
+        errorElement.hidden = false;
+        for (const choice of choices.querySelectorAll("button")) choice.disabled = false;
+        button.querySelector("small").textContent =
+          `${Array.isArray(list.items) ? list.items.length : 0} títulos`;
+        return;
+      }
+      button.querySelector("small").textContent = "Adicionado ao CineSorte";
+      window.setTimeout(() => dialog.close(), 650);
+    });
+    choices.appendChild(button);
+  }
+}
+
 async function render() {
   const stored = await chrome.storage.local.get([
     STORAGE_KEY,
@@ -51,9 +125,15 @@ async function render() {
     ?.username
     ? `@${settings.account.username}`
     : "Sincronização conectada";
+  document.querySelector(".account-avatar").textContent =
+    (settings.account?.username?.[0] || "C").toUpperCase();
   const items = Object.values(stored[STORAGE_KEY] || {})
-    .sort((a, b) => new Date(b.capturedAt) - new Date(a.capturedAt))
-    .slice(0, 8);
+    .sort(
+      (a, b) =>
+        new Date(b.updatedAt || b.capturedAt || 0) -
+        new Date(a.updatedAt || a.capturedAt || 0),
+    )
+    .slice(0, 12);
   document.querySelector("#empty").hidden = items.length > 0;
   const status = stored.cinesorteCaptureStatus;
   const statusElement = document.querySelector("#status");
@@ -81,6 +161,9 @@ async function render() {
   document.querySelector("#syncState").textContent = settings.accessToken
     ? `${syncLabels[syncState?.status] || livePlayerLabel}${syncState?.at ? ` · ${new Date(syncState.at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : ""}`
     : "Sem conexão com o CineSorte";
+  document.querySelector(".capture-status").dataset.state = settings.accessToken
+    ? syncState?.status || status?.status || "waiting"
+    : "disconnected";
   for (const item of items) {
     const percent =
       Number(item.durationSeconds) > 0
@@ -98,16 +181,38 @@ async function render() {
     const imageUrl =
       item.thumbnailUrl ||
       (imagePath ? `https://image.tmdb.org/t/p/w780${imagePath}` : "");
+    const detailsUrl = mediaUrl(item);
+    const ratingUrl = reviewUrl(item);
+    const remaining = Math.max(
+      0,
+      Number(item.durationSeconds || 0) - Number(item.positionSeconds || 0),
+    );
+    card.innerHTML = `<div class="card-image" aria-hidden="true"></div><a class="stream-link" target="_blank" rel="noreferrer" aria-label="Abrir no streaming"></a><button class="remove" type="button" aria-label="Remover do histórico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg></button><div class="card-content has-actions"><span class="provider"></span><div class="title"></div><div class="episode"></div><div class="bar"><span style="width:${percent}%"></span></div><div class="meta"><span>${percent >= 85 ? "Concluído" : `${formatTime(remaining)} restantes`}</span><span>${percent}%</span></div></div><div class="card-actions"><a class="continue-action" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m7 4 13 8-13 8V4Z" /></svg>${percent >= 85 ? "Reassistir" : "Continuar"}</a><button class="edit-action icon-action" type="button" title="Corrigir identificação" aria-label="Corrigir identificação"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" /></svg></button>${detailsUrl ? `<button class="list-action icon-action" type="button" title="Adicionar à Minha Lista no CineSorte" aria-label="Adicionar à Minha Lista no CineSorte"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z" /></svg></button>` : ""}${percent >= 85 && ratingUrl ? `<a class="review-action icon-action" target="_blank" rel="noreferrer" title="Avaliar no CineSorte" aria-label="Avaliar no CineSorte"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2Z" /></svg></a>` : ""}</div>`;
     if (imageUrl)
-      card.style.backgroundImage = `linear-gradient(90deg,rgba(10,10,12,.96),rgba(10,10,12,.68)),url(${imageUrl})`;
-    card.innerHTML = `<button class="remove" type="button" aria-label="Remover">×</button><a class="stream-link" target="_blank" rel="noreferrer"><span class="provider">${PROVIDERS[item.provider] || item.provider}</span><div class="title"></div><div class="meta"><span>${formatTime(item.positionSeconds)} de ${formatTime(item.durationSeconds)}</span><span>${percent}%</span></div><div class="bar"><span style="width:${percent}%"></span></div></a><div class="card-actions"><a class="continue-action" target="_blank" rel="noreferrer">${percent >= 85 ? "Assistir novamente" : "Continuar"}</a>${percent >= 85 && reviewUrl(item) ? `<a class="review-action" target="_blank" rel="noreferrer">☆ Avaliar</a>` : ""}</div>`;
-    const link = card.querySelector("a");
+      card.querySelector(".card-image").style.backgroundImage = `url(${imageUrl})`;
+    const link = card.querySelector(".stream-link");
     link.href = item.url;
     card.querySelector(".continue-action").href = item.url;
     const reviewAction = card.querySelector(".review-action");
-    if (reviewAction) reviewAction.href = reviewUrl(item);
-    link.querySelector(".title").textContent =
-      item.title || PROVIDERS[item.provider] || "Streaming";
+    if (reviewAction) reviewAction.href = ratingUrl;
+    const listAction = card.querySelector(".list-action");
+    if (listAction)
+      listAction.addEventListener("click", () => openListDialog(item));
+    card
+      .querySelector(".edit-action")
+      .addEventListener("click", () => openCorrectionDialog(item));
+    card.querySelector(".provider").textContent =
+      PROVIDERS[item.provider] || item.provider;
+    card.querySelector(".title").textContent =
+      item.mediaTitle || item.seriesTitle || item.title || PROVIDERS[item.provider] || "Streaming";
+    const episode = card.querySelector(".episode");
+    const episodeParts = [];
+    if (item.seasonNumber && item.episodeNumber)
+      episodeParts.push(`T${item.seasonNumber} · E${item.episodeNumber}`);
+    if (item.episodeTitle && item.episodeTitle !== item.title)
+      episodeParts.push(item.episodeTitle);
+    if (item.manualCorrection) episodeParts.push("Corrigido por você");
+    episode.textContent = episodeParts.join(" — ");
     card.querySelector(".remove").addEventListener("click", async () => {
       await chrome.runtime.sendMessage({
         type: "CINESORTE_REMOVE_PROGRESS",
@@ -122,11 +227,13 @@ async function render() {
   const preferences = stored.cinesortePreferences || {};
   document.querySelector("#notifications").checked =
     preferences.notifications !== false;
+  document.querySelector("#libraryReminders").checked =
+    preferences.libraryReminders !== false;
   const providerSettings = document.querySelector("#providerSettings");
   providerSettings.replaceChildren();
   for (const [id, label] of Object.entries(PROVIDERS)) {
     const row = document.createElement("label");
-    row.innerHTML = `<span>${label}</span><input type="checkbox" ${preferences.providers?.[id] === false ? "" : "checked"}>`;
+    row.innerHTML = `<span class="provider-name"><i></i>${label}</span><input type="checkbox" aria-label="Ativar ${label}" ${preferences.providers?.[id] === false ? "" : "checked"}>`;
     row
       .querySelector("input")
       .addEventListener("change", (event) =>
@@ -181,6 +288,11 @@ document
     updatePreferences({ notifications: event.target.checked }),
   );
 document
+  .querySelector("#libraryReminders")
+  .addEventListener("change", (event) =>
+    updatePreferences({ libraryReminders: event.target.checked }),
+  );
+document
   .querySelector("#refreshDetection")
   .addEventListener("click", async (event) => {
     const button = event.currentTarget;
@@ -195,6 +307,57 @@ document
   });
 document.querySelector("#clearLocal").addEventListener("click", async () => {
   await chrome.storage.local.remove(STORAGE_KEY);
+  await render();
+});
+document.querySelector("#cancelCorrection").addEventListener("click", () => {
+  document.querySelector("#correctionDialog").close();
+  correctionTarget = null;
+});
+document.querySelector("#cancelList").addEventListener("click", () => {
+  document.querySelector("#listDialog").close();
+  listTarget = null;
+});
+document.querySelector("#listDialog").addEventListener("close", () => {
+  listTarget = null;
+});
+document.querySelector("#correctionForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!correctionTarget) return;
+  const saveButton = document.querySelector("#saveCorrection");
+  const errorElement = document.querySelector("#correctionError");
+  const mediaTitle = document.querySelector("#correctionMediaTitle").value.trim();
+  const seriesTitle = document.querySelector("#correctionSeriesTitle").value.trim();
+  saveButton.disabled = true;
+  saveButton.textContent = "Salvando…";
+  errorElement.hidden = true;
+  const result = await chrome.runtime
+    .sendMessage({
+      type: "CINESORTE_SAVE_CORRECTION",
+      payload: {
+        target: correctionTarget,
+        correction: {
+          title: seriesTitle || mediaTitle,
+          mediaTitle,
+          seriesTitle,
+          episodeTitle: document
+            .querySelector("#correctionEpisodeTitle")
+            .value.trim(),
+          seasonNumber: document.querySelector("#correctionSeason").value,
+          episodeNumber: document.querySelector("#correctionEpisode").value,
+        },
+      },
+    })
+    .catch((error) => ({ ok: false, message: error.message }));
+  saveButton.disabled = false;
+  saveButton.textContent = "Salvar correção";
+  if (!result?.ok) {
+    errorElement.textContent =
+      result?.message || "Não foi possível salvar a correção.";
+    errorElement.hidden = false;
+    return;
+  }
+  document.querySelector("#correctionDialog").close();
+  correctionTarget = null;
   await render();
 });
 document.querySelectorAll(".tabs button").forEach((button) =>
