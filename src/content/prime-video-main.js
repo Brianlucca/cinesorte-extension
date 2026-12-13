@@ -231,7 +231,42 @@
     }).observe(root, { childList: true, subtree: true });
   }
 
+  function playNextEpisode() {
+    const candidates = [];
+    for (const root of roots)
+      candidates.push(
+        ...(root.querySelectorAll?.(
+          "[data-testid*='next' i],[data-automation-id*='next' i],[aria-label*='próximo episódio' i],[aria-label*='next episode' i]",
+        ) || []),
+      );
+    if (!candidates.length) {
+      for (const root of roots)
+        for (const element of root.querySelectorAll?.("button,[role='button'],a") || []) {
+          const label = `${element.textContent || ""} ${element.getAttribute("aria-label") || ""}`
+            .replace(/\s+/g, " ")
+            .trim();
+          if (/pr[oó]ximo epis[oó]dio|next episode|assistir pr[oó]ximo/i.test(label))
+            candidates.push(element);
+        }
+    }
+    const control = candidates.find((element) => {
+      const rect = element.getBoundingClientRect?.();
+      return rect && rect.width > 0 && rect.height > 0 && !element.disabled;
+    });
+    if (!control) return false;
+    control.click();
+    return true;
+  }
+
   observeRoot(document);
+  window.addEventListener("message", (event) => {
+    if (
+      event.source === window &&
+      event.data?.source === "cinesorte-sync-toast" &&
+      event.data?.type === "CINESORTE_PLAY_NEXT"
+    )
+      playNextEpisode();
+  });
   window.addEventListener("cinesorte:refresh-prime-player", () => {
     for (const root of roots) {
       const video = root.querySelector?.("video");
