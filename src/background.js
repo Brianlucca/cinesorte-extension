@@ -14,7 +14,7 @@ const CORRECTIONS_KEY = "cinesorteMetadataCorrections";
 const LIBRARY_REMINDER_KEY = "cinesorteLibraryReminderState";
 const PREFERENCES_KEY = "cinesortePreferences";
 const SYNC_STATE_KEY = "cinesorteSyncState";
-const FRONTEND_URL = "https://cinesorte.vercel.app";
+const FRONTEND_URL = "https://cinesorte.com";
 const API_BASE_URL = "https://cinesorte-backend.onrender.com/api";
 const resolveApiBaseUrl = () => API_BASE_URL;
 
