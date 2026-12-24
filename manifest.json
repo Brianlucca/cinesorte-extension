@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CineSorte Sync",
-  "version": "2.20.0",
+  "version": "2.20.1",
   "description": "Sincroniza o progresso dos streamings com o CineSorte.",
   "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
   "permissions": ["storage", "contextMenus", "tabs", "scripting"],
@@ -45,7 +45,7 @@
     ]
   }],
   "externally_connectable": {
-    "matches": ["https://cinesorte.vercel.app/*"]
+    "matches": ["https://cinesorte.com/*"]
   },
   "action": {
     "default_title": "CineSorte Sync",

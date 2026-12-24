@@ -1,5 +1,5 @@
 const STORAGE_KEY = "cinesorteProgress";
-const FRONTEND_URL = "https://cinesorte.vercel.app";
+const FRONTEND_URL = "https://cinesorte.com";
 const PROVIDERS = {
   netflix: "Netflix",
   "prime-video": "Prime Video",
