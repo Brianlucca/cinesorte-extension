@@ -7,7 +7,7 @@
 
   CineSorte Sync is a Microsoft Edge Manifest V3 extension that detects playback progress on supported streaming platforms and securely synchronizes it with the user's CineSorte account.
 
-  [CineSorte](https://cinesorte.vercel.app/) · [Frontend repository](https://github.com/Brianlucca/cinesorte) · [Backend repository](https://github.com/Brianlucca/cinesorte-backend) · [Portfolio](https://brianlucca.vercel.app/)
+  [CineSorte](https://cinesorte.com/) · [Frontend repository](https://github.com/Brianlucca/cinesorte) · [Backend repository](https://github.com/Brianlucca/cinesorte-backend) · [Portfolio](https://brianlucca.vercel.app/)
 </div>
 
 ## Overview
@@ -127,7 +127,7 @@ The page-world collectors access player metadata where required. They communicat
 
 ## Project status
 
-CineSorte Sync is under active development. Version **2.20.0** currently supports the listed providers and the production CineSorte pairing flow. Streaming platforms can change their player markup and behavior without notice, so provider collectors are maintained as the services evolve.
+CineSorte Sync is under active development. Version **2.20.1** currently supports the listed providers and the production CineSorte pairing flow. Streaming platforms can change their player markup and behavior without notice, so provider collectors are maintained as the services evolve.
 
 <div align="center">
   Built by <a href="https://brianlucca.vercel.app/">Brian Lucca</a>
